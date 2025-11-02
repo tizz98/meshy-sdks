@@ -1,0 +1,42 @@
+[package]
+name = "meshy-cli"
+description = "Command-line interface for the Meshy AI API"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "meshy"
+path = "src/main.rs"
+
+[dependencies]
+meshy-api = { path = "../meshy-api" }
+
+# CLI framework
+clap.workspace = true
+
+# Async runtime
+tokio.workspace = true
+tokio-util.workspace = true
+
+# Utilities
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+url.workspace = true
+
+# Logging
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+# File handling
+tempfile.workspace = true
+
+# Environment and configuration
+dotenvy.workspace = true
+dirs.workspace = true

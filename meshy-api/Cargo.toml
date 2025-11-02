@@ -1,0 +1,74 @@
+[package]
+name = "meshy-api"
+description = "Rust client library for the Meshy AI API - AI-powered 3D model generation"
+readme = "../README.md"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# HTTP and async
+reqwest.workspace = true
+tokio.workspace = true
+
+# Serialization
+serde.workspace = true
+serde_json.workspace = true
+serde_urlencoded.workspace = true
+
+# Error handling
+thiserror.workspace = true
+
+# Utilities
+url.workspace = true
+uuid.workspace = true
+bytes.workspace = true
+mime.workspace = true
+chrono.workspace = true
+
+# Logging
+tracing.workspace = true
+
+# 3D processing
+nalgebra.workspace = true
+
+# Async trait support
+async-trait = "0.1"
+
+# Environment and configuration
+dotenvy.workspace = true
+dirs.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true
+tempfile.workspace = true
+tokio-test = "0.4"
+tracing-subscriber.workspace = true
+
+[features]
+default = ["webhooks", "bambu"]
+webhooks = ["axum", "tower", "tower-http", "hyper"]
+bambu = []
+
+[dependencies.axum]
+workspace = true
+optional = true
+
+[dependencies.tower]
+workspace = true
+optional = true
+
+[dependencies.tower-http]
+workspace = true
+optional = true
+
+[dependencies.hyper]
+workspace = true
+optional = true

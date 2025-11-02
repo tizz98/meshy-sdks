@@ -1,0 +1,40 @@
+[package]
+name = "meshy-webhooks"
+description = "Standalone webhook server for Meshy AI API events"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "meshy-webhook-server"
+path = "src/main.rs"
+
+[dependencies]
+meshy-api = { path = "../meshy-api", features = ["webhooks"] }
+
+# Web server
+axum.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+hyper.workspace = true
+tokio.workspace = true
+
+# CLI
+clap.workspace = true
+
+# Utilities
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+async-trait = "0.1"
+
+# Environment and configuration
+dotenvy.workspace = true
+dirs.workspace = true

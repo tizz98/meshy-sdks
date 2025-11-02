@@ -1,0 +1,75 @@
+[workspace]
+members = [
+    "meshy-api",
+    "meshy-cli",
+    "meshy-webhooks",
+]
+default-members = ["meshy-api"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Your Name <your.email@example.com>"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/yourusername/meshy-api"
+homepage = "https://github.com/yourusername/meshy-api"
+documentation = "https://docs.rs/meshy-api"
+keywords = ["meshy", "3d", "api", "ai", "mesh"]
+categories = ["api-bindings", "graphics", "multimedia"]
+rust-version = "1.70"
+
+[workspace.dependencies]
+# HTTP and async
+reqwest = { version = "0.11", features = ["json", "multipart", "stream"] }
+tokio = { version = "1.0", features = ["full"] }
+hyper = { version = "1.0", features = ["full"] }
+axum = "0.7"
+tower = { version = "0.4", features = ["util"] }
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_urlencoded = "0.7"
+
+# Error handling
+thiserror = "1.0"
+anyhow = "1.0"
+
+# Utilities
+url = { version = "2.0", features = ["serde"] }
+uuid = { version = "1.0", features = ["v4", "serde"] }
+bytes = "1.0"
+mime = "0.3"
+chrono = { version = "0.4", features = ["serde"] }
+
+# Logging and tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Testing
+wiremock = "0.6"
+tempfile = "3.0"
+
+# CLI (for meshy-cli crate)
+clap = { version = "4.0", features = ["derive", "env"] }
+tokio-util = { version = "0.7", features = ["io"] }
+
+# Environment and configuration
+dotenvy = "0.15"
+dirs = "5.0"
+
+# 3D processing (for Bambu integration)
+nalgebra = "0.32"
+
+[profile.dev]
+debug = true
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.test]
+debug = true
