@@ -2,11 +2,7 @@
 
 use crate::client::MeshyClient;
 use crate::error::{MeshyError, Result};
-use crate::models::{
-    requests::*,
-    responses::*,
-    common::*,
-};
+use crate::models::{common::*, requests::*, responses::*};
 use std::time::Duration;
 use tokio::time::sleep;
 
@@ -18,12 +14,7 @@ impl MeshyClient {
         // Debug log the request
         tracing::debug!("Sending text-to-3d request: {:?}", request);
 
-        let response = self
-            .http_client()
-            .post(url)
-            .json(&request)
-            .send()
-            .await?;
+        let response = self.http_client().post(url).json(&request).send().await?;
 
         self.handle_response(response).await
     }
@@ -32,12 +23,7 @@ impl MeshyClient {
     pub async fn create_image_to_3d(&self, request: ImageTo3DRequest) -> Result<TaskResponse> {
         let url = self.base_url().join("/openapi/v2/image-to-3d")?;
 
-        let response = self
-            .http_client()
-            .post(url)
-            .json(&request)
-            .send()
-            .await?;
+        let response = self.http_client().post(url).json(&request).send().await?;
 
         self.handle_response(response).await
     }
@@ -48,21 +34,15 @@ impl MeshyClient {
             .base_url()
             .join(&format!("/openapi/v2/text-to-3d/{}", task_id))?;
 
-        let response = self
-            .http_client()
-            .get(url)
-            .send()
-            .await?;
+        let response = self.http_client().get(url).send().await?;
 
         self.handle_response(response).await
     }
 
     /// Poll a task until it completes (succeeds or fails)
-    pub async fn poll_task_until_complete(
-        &self,
-        task_id: TaskId,
-    ) -> Result<TaskStatusResponse> {
-        self.poll_task_until_complete_with_timeout(task_id, Duration::from_secs(300)).await
+    pub async fn poll_task_until_complete(&self, task_id: TaskId) -> Result<TaskStatusResponse> {
+        self.poll_task_until_complete_with_timeout(task_id, Duration::from_secs(300))
+            .await
     }
 
     /// Poll a task until it completes with a custom timeout
@@ -100,11 +80,7 @@ impl MeshyClient {
 
     /// Download a model file from a URL
     pub async fn download_model(&self, model_url: &str) -> Result<bytes::Bytes> {
-        let response = self
-            .http_client()
-            .get(model_url)
-            .send()
-            .await?;
+        let response = self.http_client().get(model_url).send().await?;
 
         if !response.status().is_success() {
             return Err(MeshyError::NetworkError {
@@ -120,11 +96,7 @@ impl MeshyClient {
     pub async fn get_balance(&self) -> Result<BalanceResponse> {
         let url = self.base_url().join("/openapi/v1/balance")?;
 
-        let response = self
-            .http_client()
-            .get(url)
-            .send()
-            .await?;
+        let response = self.http_client().get(url).send().await?;
 
         self.handle_response(response).await
     }
@@ -139,17 +111,15 @@ impl MeshyClient {
 
         // Add query parameters
         if let Some(page) = page {
-            url.query_pairs_mut().append_pair("page_num", &page.to_string());
+            url.query_pairs_mut()
+                .append_pair("page_num", &page.to_string());
         }
         if let Some(per_page) = per_page {
-            url.query_pairs_mut().append_pair("page_size", &per_page.to_string());
+            url.query_pairs_mut()
+                .append_pair("page_size", &per_page.to_string());
         }
 
-        let response = self
-            .http_client()
-            .get(url)
-            .send()
-            .await?;
+        let response = self.http_client().get(url).send().await?;
 
         self.handle_response(response).await
     }

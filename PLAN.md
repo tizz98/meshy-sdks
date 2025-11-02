@@ -125,51 +125,75 @@ pub enum MeshyError {
 }
 ```
 
-## Implementation Phases
+## Implementation Status
 
-### Phase 1: Core API Client (Week 1-2)
-- [ ] Project setup with Cargo workspace
-- [ ] HTTP client with authentication
-- [ ] Basic request/response models
-- [ ] Text-to-3D endpoint implementation
-- [ ] Task polling mechanism
-- [ ] Comprehensive error handling
-- [ ] Unit tests for core functionality
+### Phase 1: Core API Client ✅ COMPLETED
+- [x] Project setup with Cargo workspace
+- [x] HTTP client with authentication
+- [x] Basic request/response models
+- [x] Text-to-3D endpoint implementation
+- [x] Task polling mechanism
+- [x] Comprehensive error handling
+- [x] Integration tests for core functionality
+- [x] Environment variable configuration (.env file support)
+- [x] Test API key support for development
 
-### Phase 2: Complete API Coverage (Week 3-4)
-- [ ] Image-to-3D endpoints
+### Phase 2: Complete API Coverage 🚧 IN PROGRESS
+- [x] Image-to-3D request models
+- [ ] Image-to-3D endpoint implementation
 - [ ] Multi-image-to-3D functionality
 - [ ] Remesh and retexture operations
-- [ ] Balance/credits API
-- [ ] Integration tests
-- [ ] API documentation with examples
+- [ ] Balance/credits API endpoint
+- [x] Integration tests
+- [x] API documentation with examples
+- [x] Builder patterns for request types
 
-### Phase 3: Webhook Support (Week 5)
-- [ ] Webhook server implementation
-- [ ] Event parsing and validation
-- [ ] Security features (HTTPS, secrets)
-- [ ] Example webhook handlers
-- [ ] Local development tools (smee.io integration)
+### Phase 3: Webhook Support ✅ MOSTLY COMPLETED
+- [x] Webhook server implementation with Axum
+- [x] Event parsing and validation
+- [x] Webhook secret configuration
+- [ ] Webhook signature validation (TODO - pending Meshy API documentation)
+- [x] Customizable event handlers via trait
+- [x] Example webhook server with logging handler
+- [x] Local development tools (ngrok integration)
+- [x] Automatic ngrok tunnel setup for public URLs
 
-### Phase 4: Advanced Features (Week 6-7)
-- [ ] Async streaming for large downloads
+### Phase 4: CLI Tool ✅ COMPLETED
+- [x] Command-line interface for text-to-3D generation
+- [x] Interactive prompts and progress display
+- [x] Model download functionality
+- [x] Multiple API key configuration sources
+- [x] Output file management
+- [x] Tracing and logging support
+
+### Phase 5: Advanced Features 🚧 IN PROGRESS
+- [x] Async streaming for large downloads
+- [x] Retry logic with exponential backoff in polling
+- [x] Request/response logging via tracing
 - [ ] Caching and local storage
-- [ ] Retry logic with exponential backoff
-- [ ] Request/response logging
 - [ ] Performance optimizations
+- [ ] Rate limiting awareness
 
-### Phase 5: Bambu Lab Integration (Week 8)
+### Phase 6: Bambu Lab Integration ⏳ PLANNED
 - [ ] P1S-specific model validation
-- [ ] Build volume checking
+- [ ] Build volume checking (256×256×256mm)
 - [ ] Material compatibility matrix
 - [ ] Print preparation utilities
 - [ ] Bambu Studio integration helpers
 
-### Phase 6: Future Bindings Preparation (Week 9-10)
+### Phase 7: Future Bindings Preparation ⏳ PLANNED
 - [ ] C-compatible FFI interface
 - [ ] Python binding foundation (PyO3)
 - [ ] TypeScript binding foundation (napi-rs)
 - [ ] Cross-language example projects
+
+## Current Workspace Structure
+
+The project is organized as a Cargo workspace with three packages:
+
+1. **meshy-api** - Core library with API client and models
+2. **meshy-cli** - Command-line interface for end users
+3. **meshy-webhooks** - Standalone webhook server binary
 
 ## Dependencies
 
@@ -202,40 +226,45 @@ mesh-rs = "0.1"    # Mesh processing (if available)
 ## File Structure
 
 ```
-meshy-api/
-├── Cargo.toml
-├── src/
-│   ├── lib.rs
-│   ├── client.rs
-│   ├── models/
-│   │   ├── mod.rs
-│   │   ├── requests.rs
-│   │   ├── responses.rs
-│   │   └── common.rs
-│   ├── operations/
-│   │   ├── mod.rs
-│   │   ├── text_to_3d.rs
-│   │   ├── image_to_3d.rs
-│   │   └── polling.rs
-│   ├── webhooks/
-│   │   ├── mod.rs
-│   │   ├── server.rs
-│   │   └── events.rs
-│   ├── bambu/
-│   │   ├── mod.rs
-│   │   ├── validation.rs
-│   │   └── integration.rs
-│   └── error.rs
-├── examples/
-│   ├── text_to_3d_basic.rs
-│   ├── webhook_server.rs
-│   └── bambu_workflow.rs
-├── tests/
-│   ├── integration_tests.rs
-│   └── webhook_tests.rs
-└── docs/
-    ├── api_reference.md
-    └── bambu_integration.md
+meshy-api/                      # Workspace root
+├── Cargo.toml                  # Workspace configuration
+├── PLAN.md                     # This file
+├── README.md                   # Project overview
+├── LICENSE-MIT / LICENSE-APACHE
+├── .env.example                # Example environment configuration
+│
+├── meshy-api/                  # Core library crate
+│   ├── Cargo.toml
+│   ├── src/
+│   │   ├── lib.rs              # Public API exports and docs
+│   │   ├── client.rs           # MeshyClient implementation
+│   │   ├── error.rs            # Error types and Result alias
+│   │   ├── utils.rs            # Utility functions (env, ngrok)
+│   │   ├── models/
+│   │   │   ├── mod.rs
+│   │   │   ├── requests.rs     # Request types with builders
+│   │   │   ├── responses.rs    # Response types
+│   │   │   └── common.rs       # Shared types (TaskId, enums)
+│   │   ├── operations/
+│   │   │   └── mod.rs          # High-level API operations
+│   │   ├── webhooks/
+│   │   │   └── mod.rs          # Webhook server (feature-gated)
+│   │   └── bambu/
+│   │       └── mod.rs          # Bambu integration (feature-gated)
+│   ├── examples/
+│   │   └── text_to_3d_basic.rs # Basic usage example
+│   └── tests/
+│       └── integration_tests.rs # API integration tests
+│
+├── meshy-cli/                  # CLI application crate
+│   ├── Cargo.toml
+│   └── src/
+│       └── main.rs             # Command-line interface
+│
+└── meshy-webhooks/             # Webhook server crate
+    ├── Cargo.toml
+    └── src/
+        └── main.rs             # Standalone webhook server
 ```
 
 ## Quality Assurance
@@ -295,8 +324,68 @@ meshy-api/
 4. **Usability**: Comprehensive documentation and examples
 5. **Community**: Active usage and contribution from 3D printing community
 
+## Next Steps & Priorities
+
+### High Priority
+1. **Complete API Coverage**
+   - Implement Image-to-3D endpoint client methods
+   - Add Balance/credits API endpoint
+   - Implement multi-image-to-3D support
+   - Add remesh and retexture operations
+
+2. **Webhook Security**
+   - Research Meshy API webhook signature format
+   - Implement signature validation when documentation becomes available
+   - Add webhook integration tests
+
+3. **Error Handling Improvements**
+   - Add more specific error types for different API failures
+   - Improve error messages with actionable guidance
+   - Add retry strategies for transient failures
+
+### Medium Priority
+1. **Performance & Optimization**
+   - Implement response caching for task status
+   - Add connection pooling optimizations
+   - Benchmark and optimize model downloads
+   - Add rate limit handling and backoff
+
+2. **Documentation**
+   - Add comprehensive API documentation
+   - Create tutorials for common workflows
+   - Add more code examples
+   - Document best practices for 3D printing workflows
+
+3. **Testing**
+   - Add unit tests for individual modules
+   - Expand integration test coverage
+   - Add performance benchmarks
+   - Create webhook mock server for testing
+
+### Low Priority
+1. **Bambu Lab Integration**
+   - Design model validation API
+   - Implement build volume checks
+   - Create material compatibility system
+   - Add Bambu Studio workflow helpers
+
+2. **Language Bindings**
+   - Design C FFI interface
+   - Create Python bindings with PyO3
+   - Create TypeScript bindings with napi-rs
+   - Develop example projects for each language
+
+## Recent Accomplishments
+
+- ✅ Fixed all compilation errors in tests and examples
+- ✅ Fixed all clippy warnings with strict linting
+- ✅ All integration tests passing (5/5)
+- ✅ Documentation examples compile and work correctly
+- ✅ Environment variable configuration working across all binaries
+- ✅ Ngrok integration for webhook development
+
 ## Conclusion
 
-This Rust library will provide a robust, type-safe interface to the Meshy AI API with special consideration for 3D printing workflows, particularly targeting Bambu Lab P1S users. The modular architecture will support future language bindings while maintaining performance and reliability for Rust-native applications.
+This Rust library provides a robust, type-safe interface to the Meshy AI API with special consideration for 3D printing workflows, particularly targeting Bambu Lab P1S users. The modular architecture supports future language bindings while maintaining performance and reliability for Rust-native applications.
 
-The phased development approach ensures steady progress with early usable milestones, allowing for community feedback and iterative improvements throughout the development process.
+The current implementation covers core text-to-3D functionality with a working CLI and webhook server, providing immediate value while establishing a foundation for future enhancements.

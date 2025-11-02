@@ -1,9 +1,54 @@
 # meshy.ai API SDKs
 
+[![CI](https://github.com/tizz98/meshy-sdks/actions/workflows/ci.yml/badge.svg)](https://github.com/tizz98/meshy-sdks/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+
+A comprehensive Rust library for the [Meshy AI API](https://meshy.ai), providing AI-powered 3D model generation from text and images.
+
 See [PLAN.md](./PLAN.md) for our detailed step-by-step discussion for developing this library and dependent libraries.
 
 **Short-term (2025)**: Rust SDK crates with feature parity.
 **Long-term (2026)**: Python & Typescript SDKs built from the Rust SDK.
+
+## Features
+
+- ✅ **Complete Text-to-3D API Support** - Generate 3D models from text descriptions
+- ✅ **Async/Await** - Built on tokio for efficient concurrent operations
+- ✅ **Type-Safe** - Strongly typed requests and responses with builder patterns
+- ✅ **CLI Tool** - Command-line interface for quick model generation
+- ✅ **Webhook Server** - Real-time task status updates via webhooks
+- ✅ **Automatic Polling** - Smart polling with exponential backoff
+- ✅ **Environment Configuration** - Flexible API key and secret management
+- ✅ **ngrok Integration** - Automatic public URLs for webhook development
+- 🚧 **Image-to-3D** - Coming soon
+- 🚧 **Bambu Lab Integration** - 3D printer workflow optimization (planned)
+
+## Quick Start
+
+```rust
+use meshy_api::{MeshyClient, TextTo3DRequest, ArtStyle, GenerationMode};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = MeshyClient::new("your-api-key")?;
+
+    let request = TextTo3DRequest::builder()
+        .prompt("A cute cat sitting on a table")
+        .art_style(ArtStyle::Realistic)
+        .mode(GenerationMode::Preview)
+        .build();
+
+    let task = client.create_text_to_3d(request).await?;
+    let result = client.poll_task_until_complete(task.id().clone()).await?;
+
+    if let Some(model_url) = result.model_url() {
+        println!("Model ready: {}", model_url);
+    }
+
+    Ok(())
+}
+```
 
 ## Configuration
 
@@ -133,6 +178,60 @@ cargo run --package meshy-webhooks --bin meshy-webhook-server -- --address 127.0
 cargo run --package meshy-webhooks --bin meshy-webhook-server -- --ngrok
 cargo run --package meshy-webhooks --bin meshy-webhook-server -- --no-ngrok
 ```
+
+## Testing
+
+Run the full test suite:
+
+```bash
+# Run all tests
+cargo test --all --all-features
+
+# Run tests with verbose output
+cargo test --all --all-features -- --nocapture
+
+# Run clippy lints
+cargo clippy --all --all-features -- -D warnings
+
+# Check formatting
+cargo fmt --all -- --check
+```
+
+The CI pipeline automatically runs all tests, lints, and formatting checks on every push to main and on all pull requests.
+
+## Development
+
+### Project Structure
+
+This is a Cargo workspace with three crates:
+
+- **meshy-api** - Core library with API client and models
+- **meshy-cli** - Command-line interface for end users
+- **meshy-webhooks** - Standalone webhook server binary
+
+### Building
+
+```bash
+# Build all packages
+cargo build --all --all-features
+
+# Build examples
+cargo build --examples --all-features
+
+# Run a specific example
+cargo run --example text_to_3d_basic
+```
+
+### Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Run tests and linting: `cargo test --all && cargo clippy --all --all-features -- -D warnings`
+5. Format code: `cargo fmt --all`
+6. Submit a pull request
+
+All pull requests must pass CI checks before merging.
 
 ## Development Status (_changes frequently_)
 

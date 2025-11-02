@@ -1,9 +1,9 @@
 //! Command-line interface for the Meshy API
 
 use clap::{Parser, Subcommand};
-use meshy_api::{MeshyClient, TextTo3DRequest, GenerationMode, ArtStyle};
+use meshy_api::{ArtStyle, GenerationMode, MeshyClient, TextTo3DRequest};
 use std::path::PathBuf;
-use tracing::{info, error};
+use tracing::{error, info};
 
 #[derive(Parser)]
 #[command(name = "meshy")]
@@ -74,15 +74,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tracing::Level::INFO
     };
 
-    tracing_subscriber::fmt()
-        .with_max_level(level)
-        .init();
+    tracing_subscriber::fmt().with_max_level(level).init();
 
     // Load environment variables from .env files
     meshy_api::load_env_files();
 
     // Get API key from CLI args, environment, or .env files
-    let api_key = cli.api_key
+    let api_key = cli
+        .api_key
         .or_else(meshy_api::get_api_key_from_env)
         .unwrap_or_else(|| {
             eprintln!("Error: API key not provided.");
@@ -101,14 +100,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     info!("Connected to Meshy API");
 
     match cli.command {
-        Commands::TextTo3d { prompt, style, mode, output , output_format} => {
+        Commands::TextTo3d {
+            prompt,
+            style,
+            mode,
+            output,
+            output_format,
+        } => {
             info!("Generating 3D model from text: '{}'", prompt);
 
             let art_style = match style.as_str() {
                 "realistic" => ArtStyle::Realistic,
                 "sculpture" => ArtStyle::Sculpture,
                 _ => {
-                    error!("Invalid art style: {}. Valid options: realistic, sculpture", style);
+                    error!(
+                        "Invalid art style: {}. Valid options: realistic, sculpture",
+                        style
+                    );
                     std::process::exit(1);
                 }
             };
@@ -139,9 +147,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     info!("✅ Task completed successfully!");
 
                     if let Some(model_urls) = result.model_urls {
-                        let formats:  Vec<&String> = model_urls.keys().collect();
+                        let formats: Vec<&String> = model_urls.keys().collect();
                         if formats.len() > 1 {
-                            let format_names: Vec<&str> = formats.iter().map(|s| s.as_str()).collect();
+                            let format_names: Vec<&str> =
+                                formats.iter().map(|s| s.as_str()).collect();
                             info!("📋 Available formats: {}", format_names.join(", "));
                         }
 
@@ -168,7 +177,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
 
-        Commands::ImageTo3d { input: _input, output: _output } => {
+        Commands::ImageTo3d {
+            input: _input,
+            output: _output,
+        } => {
             // TODO: Implement image-to-3D functionality
             error!("Image-to-3D functionality not yet implemented");
             std::process::exit(1);
@@ -185,14 +197,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
             println!("📋 Recent Text-to-3D Tasks:");
             for task in tasks.iter().take(limit as usize) {
-                println!("  {} - {} ({})", task.id, task.status, task.created_at.format("%Y-%m-%d %H:%M"));
+                println!(
+                    "  {} - {} ({})",
+                    task.id,
+                    task.status,
+                    task.created_at.format("%Y-%m-%d %H:%M")
+                );
                 if let Some(url) = task.model_url() {
                     println!("    📦 GLB: {}", url);
                 }
             }
 
             if tasks.len() as u32 == per_page {
-                println!("  ... (showing {} tasks, use pagination for more)", tasks.len());
+                println!(
+                    "  ... (showing {} tasks, use pagination for more)",
+                    tasks.len()
+                );
             }
         }
     }

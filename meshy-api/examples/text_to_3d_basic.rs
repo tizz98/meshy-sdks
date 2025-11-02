@@ -1,6 +1,6 @@
 //! Basic example of generating a 3D model from text using the Meshy API
 
-use meshy_api::{MeshyClient, TextTo3DRequest, GenerationMode, ArtStyle, Result};
+use meshy_api::{ArtStyle, GenerationMode, MeshyClient, Result, TextTo3DRequest};
 use std::env;
 
 #[tokio::main]
@@ -9,8 +9,7 @@ async fn main() -> Result<()> {
     tracing_subscriber::fmt::init();
 
     // Get API key from environment or use test key
-    let api_key = env::var("MESHY_API_KEY")
-        .unwrap_or_else(|_| meshy_api::TEST_API_KEY.to_string());
+    let api_key = env::var("MESHY_API_KEY").unwrap_or_else(|_| meshy_api::TEST_API_KEY.to_string());
 
     // Create client
     let client = MeshyClient::new(&api_key)?;

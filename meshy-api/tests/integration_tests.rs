@@ -1,6 +1,6 @@
 //! Integration tests for the Meshy API client
 
-use meshy_api::{MeshyClient, TextTo3DRequest, GenerationMode, ArtStyle, TaskStatus, Result};
+use meshy_api::{ArtStyle, GenerationMode, MeshyClient, Result, TaskStatus, TextTo3DRequest};
 
 /// Test client creation and basic validation
 #[tokio::test]
@@ -65,7 +65,10 @@ fn test_request_builder() {
         .build();
 
     assert_eq!(request.prompt, "Test prompt");
-    assert_eq!(request.texture_prompt, Some("high quality texture".to_string()));
+    assert_eq!(
+        request.texture_prompt,
+        Some("high quality texture".to_string())
+    );
     assert_eq!(request.art_style, Some(ArtStyle::Sculpture));
     assert_eq!(request.mode, GenerationMode::Refine);
     assert_eq!(request.enable_pbr, Some(true));
@@ -76,9 +79,7 @@ fn test_request_builder() {
 async fn test_invalid_api_key() {
     let client = MeshyClient::new("invalid-key").unwrap();
 
-    let request = TextTo3DRequest::builder()
-        .prompt("Test")
-        .build();
+    let request = TextTo3DRequest::builder().prompt("Test").build();
 
     let result = client.create_text_to_3d(request).await;
 

@@ -1,10 +1,10 @@
 //! Standalone webhook server for Meshy API events
 
 use clap::Parser;
-use meshy_api::{WebhookServer, WebhookEvent};
+use meshy_api::{WebhookEvent, WebhookServer};
 use std::net::SocketAddr;
 use std::sync::Arc;
-use tracing::{info, error};
+use tracing::{error, info};
 
 #[derive(Parser)]
 #[command(name = "meshy-webhook-server")]
@@ -70,20 +70,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         tracing::Level::INFO
     };
 
-    tracing_subscriber::fmt()
-        .with_max_level(level)
-        .init();
+    tracing_subscriber::fmt().with_max_level(level).init();
 
     // Load environment variables from .env files
     meshy_api::load_env_files();
 
     // Get webhook secret from CLI args, environment, or .env files
-    let secret = cli.secret
-        .or_else(meshy_api::get_webhook_secret_from_env);
+    let secret = cli.secret.or_else(meshy_api::get_webhook_secret_from_env);
 
     // Create webhook server
-    let mut server = WebhookServer::new(cli.address)
-        .with_handler(Arc::new(LoggingEventHandler));
+    let mut server = WebhookServer::new(cli.address).with_handler(Arc::new(LoggingEventHandler));
 
     if let Some(secret) = secret {
         server = server.with_secret(secret);
@@ -120,7 +116,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     if !use_ngrok {
-        info!("📝 Configure your webhook URL in Meshy dashboard to: {}", webhook_url);
+        info!(
+            "📝 Configure your webhook URL in Meshy dashboard to: {}",
+            webhook_url
+        );
         info!("🔗 Webhook settings: https://www.meshy.ai/settings/api");
         info!("💡 Tip: Install ngrok for automatic public URL generation");
     } else {

@@ -1,8 +1,8 @@
 //! Response types from the Meshy API
 
 use crate::models::common::*;
-use serde::{Deserialize, Serialize, Deserializer};
 use chrono::{DateTime, Utc};
+use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::HashMap;
 
 /// Custom deserializer for Unix timestamp in milliseconds
@@ -16,7 +16,9 @@ where
 }
 
 /// Custom deserializer for optional Unix timestamp in milliseconds
-fn deserialize_optional_timestamp<'de, D>(deserializer: D) -> Result<Option<DateTime<Utc>>, D::Error>
+fn deserialize_optional_timestamp<'de, D>(
+    deserializer: D,
+) -> Result<Option<DateTime<Utc>>, D::Error>
 where
     D: Deserializer<'de>,
 {

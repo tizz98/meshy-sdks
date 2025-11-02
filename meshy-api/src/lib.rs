@@ -50,17 +50,16 @@ pub mod bambu;
 // Re-export main types for convenience
 pub use client::MeshyClient;
 pub use error::{MeshyError, Result};
-pub use models::{
-    requests::*,
-    responses::*,
-    common::*,
-};
+pub use models::{common::*, requests::*, responses::*};
 
 #[cfg(feature = "webhooks")]
-pub use webhooks::{WebhookServer, WebhookEvent};
+pub use webhooks::{WebhookEvent, WebhookServer};
 
 // Re-export utility functions
-pub use utils::{load_env_files, get_api_key_from_env, get_webhook_secret_from_env, is_ngrok_available, get_saved_ngrok_url};
+pub use utils::{
+    get_api_key_from_env, get_saved_ngrok_url, get_webhook_secret_from_env, is_ngrok_available,
+    load_env_files,
+};
 
 /// Current version of the meshy-api crate
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

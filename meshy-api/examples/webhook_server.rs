@@ -1,7 +1,7 @@
 //! Example webhook server for receiving Meshy API events
 
 #[cfg(feature = "webhooks")]
-use meshy_api::{WebhookServer, WebhookEvent, Result};
+use meshy_api::{Result, WebhookEvent, WebhookServer};
 
 #[cfg(feature = "webhooks")]
 use std::sync::Arc;
@@ -19,7 +19,10 @@ async fn main() -> Result<()> {
         .with_handler(Arc::new(MyEventHandler));
 
     println!("🎣 Starting webhook server on http://{}", addr);
-    println!("📝 Configure your webhook URL in Meshy dashboard to: http://{}/webhook", addr);
+    println!(
+        "📝 Configure your webhook URL in Meshy dashboard to: http://{}/webhook",
+        addr
+    );
 
     server.run().await?;
 

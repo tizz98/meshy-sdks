@@ -1,7 +1,7 @@
 //! Utility functions for the Meshy API library
 
 use std::path::PathBuf;
-use tracing::{info, debug, warn};
+use tracing::{debug, info, warn};
 
 /// Load environment variables from .env files
 ///
@@ -45,18 +45,25 @@ pub fn load_env_files() {
                     loaded_files.push(meshy_env_path);
                 }
                 Err(e) => {
-                    warn!("Failed to load .meshy.env from {}: {}", meshy_env_path.display(), e);
+                    warn!(
+                        "Failed to load .meshy.env from {}: {}",
+                        meshy_env_path.display(),
+                        e
+                    );
                 }
             }
         }
     }
 
     if !loaded_files.is_empty() {
-        info!("Loaded environment variables from: {}",
-              loaded_files.iter()
-                         .map(|p| p.display().to_string())
-                         .collect::<Vec<_>>()
-                         .join(", "));
+        info!(
+            "Loaded environment variables from: {}",
+            loaded_files
+                .iter()
+                .map(|p| p.display().to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
     } else {
         debug!("No .env files found");
     }
@@ -90,7 +97,9 @@ pub fn get_saved_ngrok_url() -> Option<String> {
 }
 
 /// Save the ngrok URL to the .env file for reuse
-pub fn save_ngrok_url_to_env(ngrok_url: &str) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+pub fn save_ngrok_url_to_env(
+    ngrok_url: &str,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     // Try to find and update existing .env file, or create one in current directory
     let env_path = std::env::current_dir()?.join(".env");
 
@@ -122,7 +131,10 @@ pub fn save_ngrok_url_to_env(ngrok_url: &str) -> Result<(), Box<dyn std::error::
         if !env_content.is_empty() && !env_content.ends_with('\n') {
             env_content.push('\n');
         }
-        env_content.push_str(&format!("\n# Saved ngrok URL for webhook development\n{}\n", ngrok_line));
+        env_content.push_str(&format!(
+            "\n# Saved ngrok URL for webhook development\n{}\n",
+            ngrok_line
+        ));
     }
 
     // Write back to .env file
@@ -161,15 +173,19 @@ pub fn which_ngrok() -> Option<PathBuf> {
 /// Start ngrok tunnel for the given port
 ///
 /// Returns the public URL if successful. Attempts to reuse existing tunnel if available.
-pub async fn start_ngrok_tunnel(port: u16) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
-    let ngrok_path = which_ngrok()
-        .ok_or("ngrok not found in PATH")?;
+pub async fn start_ngrok_tunnel(
+    port: u16,
+) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
+    let ngrok_path = which_ngrok().ok_or("ngrok not found in PATH")?;
 
     // First, check if we have a saved ngrok URL and if it's still active
     if let Some(saved_url) = get_saved_ngrok_url() {
         if is_ngrok_tunnel_active(&saved_url).await {
             info!("🔄 Reusing existing ngrok tunnel: {}", saved_url);
-            info!("🎣 Configure your webhook URL in Meshy dashboard to: {}/webhook", saved_url);
+            info!(
+                "🎣 Configure your webhook URL in Meshy dashboard to: {}/webhook",
+                saved_url
+            );
             info!("🔗 Webhook settings: https://www.meshy.ai/settings/api");
             return Ok(saved_url);
         } else {
@@ -193,7 +209,10 @@ pub async fn start_ngrok_tunnel(port: u16) -> Result<String, Box<dyn std::error:
     let public_url = get_ngrok_public_url().await?;
 
     info!("🌐 ngrok tunnel established: {}", public_url);
-    info!("🎣 Configure your webhook URL in Meshy dashboard to: {}/webhook", public_url);
+    info!(
+        "🎣 Configure your webhook URL in Meshy dashboard to: {}/webhook",
+        public_url
+    );
     info!("🔗 Webhook settings: https://www.meshy.ai/settings/api");
 
     // Save the URL to .env for future reuse
@@ -217,7 +236,12 @@ async fn is_ngrok_tunnel_active(url: &str) -> bool {
 
     // Try to make a simple request to the ngrok URL
     // We expect it to return some response (even an error from our webhook server)
-    match client.get(url).timeout(std::time::Duration::from_secs(5)).send().await {
+    match client
+        .get(url)
+        .timeout(std::time::Duration::from_secs(5))
+        .send()
+        .await
+    {
         Ok(_) => {
             debug!("Saved ngrok tunnel is still active: {}", url);
             true

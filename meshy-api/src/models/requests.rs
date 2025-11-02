@@ -77,7 +77,6 @@ impl TextTo3DRequestBuilder {
         self
     }
 
-
     pub fn art_style(mut self, art_style: ArtStyle) -> Self {
         self.art_style = Some(art_style);
         self

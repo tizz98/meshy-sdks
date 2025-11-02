@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 #[cfg(feature = "webhooks")]
 use axum::{
-    extract::{State, Json},
+    extract::{Json, State},
     http::StatusCode,
     response::Json as ResponseJson,
     routing::post,
@@ -27,15 +27,9 @@ pub enum WebhookEvent {
         result: TaskStatusResponse,
     },
     /// Task failed with an error
-    TaskFailed {
-        task_id: TaskId,
-        error: String,
-    },
+    TaskFailed { task_id: TaskId, error: String },
     /// Task status changed
-    TaskStatusChanged {
-        task_id: TaskId,
-        status: TaskStatus,
-    },
+    TaskStatusChanged { task_id: TaskId, status: TaskStatus },
 }
 
 /// Trait for handling webhook events
@@ -84,14 +78,13 @@ impl WebhookServer {
         #[cfg(not(feature = "webhooks"))]
         {
             Err(MeshyError::unexpected(
-                "Webhook server requires the 'webhooks' feature to be enabled"
+                "Webhook server requires the 'webhooks' feature to be enabled",
             ))
         }
     }
 
     #[cfg(feature = "webhooks")]
     async fn run_internal(self) -> Result<()> {
-
         let app_state = Arc::new(WebhookState {
             secret: self.secret,
             handler: self.handler,
@@ -101,10 +94,14 @@ impl WebhookServer {
             .route("/webhook", post(handle_webhook))
             .with_state(app_state);
 
-        let listener = tokio::net::TcpListener::bind(self.addr).await
-            .map_err(|e| MeshyError::unexpected(format!("Failed to bind to {}: {}", self.addr, e)))?;
+        let listener = tokio::net::TcpListener::bind(self.addr)
+            .await
+            .map_err(|e| {
+                MeshyError::unexpected(format!("Failed to bind to {}: {}", self.addr, e))
+            })?;
 
-        axum::serve(listener, app).await
+        axum::serve(listener, app)
+            .await
             .map_err(|e| MeshyError::unexpected(format!("Server error: {}", e)))?;
 
         Ok(())
@@ -127,8 +124,8 @@ async fn handle_webhook(
     }
 
     // Parse the webhook event
-    let event: WebhookEvent = serde_json::from_value(payload)
-        .map_err(|_| StatusCode::BAD_REQUEST)?;
+    let event: WebhookEvent =
+        serde_json::from_value(payload).map_err(|_| StatusCode::BAD_REQUEST)?;
 
     // Handle the event if a handler is configured
     if let Some(handler) = &state.handler {

@@ -1,7 +1,10 @@
 //! HTTP client for the Meshy API
 
 use crate::error::{MeshyError, Result};
-use reqwest::{Client, header::{HeaderMap, HeaderValue, AUTHORIZATION}};
+use reqwest::{
+    header::{HeaderMap, HeaderValue, AUTHORIZATION},
+    Client,
+};
 use std::time::Duration;
 use url::Url;
 
@@ -94,9 +97,9 @@ impl MeshyClientBuilder {
 
     /// Build the client
     pub fn build(self) -> Result<MeshyClient> {
-        let api_key = self.api_key.ok_or_else(|| {
-            MeshyError::invalid_request("API key is required")
-        })?;
+        let api_key = self
+            .api_key
+            .ok_or_else(|| MeshyError::invalid_request("API key is required"))?;
 
         let base_url = self.base_url.unwrap_or_else(|| {
             Url::parse(crate::DEFAULT_BASE_URL).expect("Default base URL should be valid")
